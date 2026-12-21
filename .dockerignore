@@ -1,0 +1,15 @@
+# Files that must NOT be baked into the image (secrets, junk, things the app doesn't need)
+.git
+.github
+.env
+*.pem
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+tests
+docs
+*.md
+data/chatbot_model.h5
+Dockerfile
+docker-compose.yml

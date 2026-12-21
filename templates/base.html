@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Companion{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% block body %}
+  <main class="card">
+    {% block content %}{% endblock %}
+  </main>
+  {% endblock %}
+  <footer class="disclaimer">
+    Companion is an AI chatbot, not a therapist or a crisis service. If you are in danger or thinking about
+    harming yourself, call your local emergency number or a helpline (India: Tele-MANAS 14416 · US: 988 ·
+    <a href="https://findahelpline.com" rel="noopener" target="_blank">findahelpline.com</a>).
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

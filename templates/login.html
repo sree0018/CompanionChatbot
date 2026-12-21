@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Log in · Companion{% endblock %}
+{% block content %}
+  <h1>Welcome back</h1>
+  {% for message in get_flashed_messages() %}<p class="error" role="alert">{{ message }}</p>{% endfor %}
+  <form method="post" autocomplete="on">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" required autofocus autocomplete="username"></label>
+    <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <p class="small">New here? <a href="{{ url_for('main.signup') }}">Create an account</a></p>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Chat · Companion{% endblock %}
+{% block body %}
+<div class="chat">
+  <header class="chat-header">
+    <strong>Companion</strong>
+    <span class="who">{{ username }}</span>
+    <button id="clear" class="link" type="button">Clear history</button>
+    <form method="post" action="{{ url_for('main.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="link" type="submit">Log out</button>
+    </form>
+  </header>
+
+  <div id="log" class="log" aria-live="polite"></div>
+
+  <form id="composer" class="composer">
+    <textarea id="input" rows="1" maxlength="1000" placeholder="How are you feeling today?" required></textarea>
+    <button class="btn" type="submit" id="send">Send</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endblock %}

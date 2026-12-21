@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Companion</h1>
+  <p class="lead">A calm place to talk about how you're feeling. No judgement, just someone to listen.</p>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('main.login') }}">Log in</a>
+    <a class="btn btn-secondary" href="{{ url_for('main.signup') }}">Create account</a>
+  </div>
+{% endblock %}

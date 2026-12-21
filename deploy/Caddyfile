@@ -1,0 +1,11 @@
+# Caddy: whenever a request arrives for $DOMAIN, forward it to the "app" container.
+# Caddy automatically gets and renews a free Let's Encrypt HTTPS certificate for the domain
+# (it needs ports 80 and 443 reachable and DNS pointing at this server) and redirects http -> https.
+# "app" is the service name from docker-compose.yml: Docker's internal DNS resolves it.
+{$DOMAIN} {
+    encode gzip
+    request_body {
+        max_size 32KB
+    }
+    reverse_proxy app:8000
+}

@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==9.2.0
+mongomock==4.3.0
+# only needed to re-export a retrained model (scripts/export_model.py)
+h5py==3.16.0
