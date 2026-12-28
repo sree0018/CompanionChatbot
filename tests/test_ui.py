@@ -84,7 +84,7 @@ def test_chat_frame_is_pinned_to_the_window():
 
 
 def test_the_logo_link_keeps_its_name_on_phones():
-    """On narrow screens the word "Companion" is hidden visually; display:none would also hide it from screen readers."""
+    """On narrow screens the word "Nearlight" is hidden visually; display:none would also hide it from screen readers."""
     phone = CSS[CSS.index("@media (max-width: 760px)"):]
     rule = phone[phone.index(".topbar .brand span"):]
     rule = rule[:rule.index("}")]

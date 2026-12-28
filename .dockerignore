@@ -21,4 +21,3 @@ data/emotion
 # evaluation sets and results are for development
 evals
 Dockerfile
-docker-compose.yml

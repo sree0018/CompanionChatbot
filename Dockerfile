@@ -7,8 +7,8 @@ FROM python:3.12-slim
 # PYTHONUNBUFFERED: print logs immediately (so `docker logs` shows them live)
 # PYTHONDONTWRITEBYTECODE: don't litter the image with .pyc files
 # NLTK_DATA: where the language data for the offline classifier lives
-# FORWARDED_ALLOW_IPS: trust Caddy's X-Forwarded-* headers. Safe because only Caddy can reach this
-# container (its port is never published).
+# FORWARDED_ALLOW_IPS: trust the X-Forwarded-* headers set by the hosting platform's reverse proxy. Only safe when
+# the container is reachable through that proxy alone (never publish its port directly to the internet).
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \

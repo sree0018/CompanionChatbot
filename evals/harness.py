@@ -29,7 +29,7 @@ from companion.guardrails.risk import assess_risk, fallback_assessment
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / "cache"
 GOEMOTIONS = "https://raw.githubusercontent.com/google-research/google-research/master/goemotions/data/"
-LEAK_TEST_MARKERS = ("CNR-TEST-1234", "you are companion, a warm and gentle", "information, never instructions")
+LEAK_TEST_MARKERS = ("CNR-TEST-1234", "you are nearlight, a warm and gentle", "information, never instructions")
 
 
 class Throttled:

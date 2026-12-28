@@ -124,7 +124,7 @@ def create_app(*, secret_key: str | None = None, db=None, model=None, classifier
     metrics_token = os.environ.get("METRICS_TOKEN", "")
 
     # The interactive API docs are switched off: this is a public site, not a developer API.
-    app = FastAPI(title="Companion", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Nearlight", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(
         SessionMiddleware, secret_key=secret_key, same_site="lax", max_age=7 * 24 * 3600,
         https_only=env_bool("SESSION_COOKIE_SECURE"),   # set true once you have HTTPS
@@ -208,7 +208,7 @@ def create_app(*, secret_key: str | None = None, db=None, model=None, classifier
         elif password != confirm:
             error = "Passwords don't match."
         elif adult != "yes":
-            error = "You need to be 18 or older to use Companion."   # required by the Gemini API terms
+            error = "You need to be 18 or older to use Nearlight."   # required by the Gemini API terms
         if not error:
             try:
                 storage.create_user(username, password)

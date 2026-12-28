@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Chat · Companion{% endblock %}
+{% block title %}Chat · Nearlight{% endblock %}
 {% block bodyclass %}chat-page{% endblock %}
 {% block body %}
 <a class="skip-link" href="#input">Skip to the message box</a>
@@ -7,8 +7,8 @@
 <div class="app">
   <header class="site-top">
   <div class="topbar">
-    <h1 class="sr-only">Companion chat</h1>
-    <a class="brand" href="/chat"><img src="/static/favicon.svg" alt="" width="28" height="28"><span>Companion</span></a>
+    <h1 class="sr-only">Nearlight chat</h1>
+    <a class="brand" href="/chat"><img src="/static/favicon.svg" alt="" width="28" height="28"><span>Nearlight</span></a>
     <span class="who">{{ username }}</span>
     <div class="topbar-actions">
       <button id="help-btn" class="btn btn-help" type="button" aria-haspopup="dialog">
@@ -37,7 +37,7 @@
       </details>
     </div>
   </div>
-  <p class="ai-notice">You're chatting with an AI, not a person. It isn't therapy or an emergency service.
+  <p class="ai-notice">You're chatting with an AI, not a person. It isn't therapy or an emergency service, and it hasn't been tested with patients.
     <a href="/safety">How safety works</a></p>
   </header>
 
@@ -51,7 +51,7 @@
           <button class="btn" type="submit" id="send" aria-label="Send">
             <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#send"/></svg><span>Send</span></button>
         </div>
-        <p class="composer-note">Companion is an AI and can get things wrong. Enter sends, Shift+Enter adds a line.</p>
+        <p class="composer-note">Nearlight is an AI and can get things wrong. Enter sends, Shift+Enter adds a line.</p>
       </form>
     </main>
 
@@ -93,7 +93,7 @@
   <h2 id="help-title">If you need help right now</h2>
   <div id="help-text" class="crisis-box">{{ help_message }}</div>
   <div class="dialog-actions">
-    <a class="btn btn-secondary" href="/safety">How Companion handles safety</a>
+    <a class="btn btn-secondary" href="/safety">How Nearlight handles safety</a>
     <form method="dialog"><button class="btn" value="close">Close</button></form>
   </div>
 </dialog>

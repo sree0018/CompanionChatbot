@@ -1,4 +1,4 @@
-/* Companion UI. A warm, calm, low-stimulus look; every text/background pair below is checked against WCAG 2.2 AA in tests/test_ui.py.
+/* Nearlight UI. A warm, calm, low-stimulus look; every text/background pair below is checked against WCAG 2.2 AA in tests/test_ui.py.
    Fonts: Atkinson Hyperlegible Next for reading, Young Serif for headings (both OFL). Icons: Lucide (ISC). All vendored, see static/vendor. */
 
 @font-face {

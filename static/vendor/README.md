@@ -7,7 +7,7 @@ and there is no build step.
 | What | Package and version | Licence | Used for |
 |---|---|---|---|
 | Font | `@fontsource-variable/atkinson-hyperlegible-next` 6.0.0 (Braille Institute's Atkinson Hyperlegible Next, Latin subset, one variable file for every weight) | SIL OFL 1.1 | all text; designed for legibility |
-| Display font | `@fontsource/young-serif` 6.0.1 (Young Serif, Latin subset, regular weight) | SIL OFL 1.1 | headings and the Companion wordmark |
+| Display font | `@fontsource/young-serif` 6.0.1 (Young Serif, Latin subset, regular weight) | SIL OFL 1.1 | headings and the Nearlight wordmark |
 | Icons | `lucide-static` 1.96.0, only the 23 icons we use, built into `static/icons.svg` | ISC | buttons and headings |
 
 SHA-256 of the font files:

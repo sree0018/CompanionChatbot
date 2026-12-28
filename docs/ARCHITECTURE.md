@@ -1,6 +1,6 @@
 # Architecture
 
-How Companion is put together, and why. For the agent concepts (tools, knowledge base, memory) read
+How Nearlight is put together, and why. For the agent concepts (tools, knowledge base, memory) read
 [AGENTS.md](AGENTS.md); for what each safety layer protects against, [THREAT_MODEL.md](THREAT_MODEL.md); for how
 well the layers work, [EVALUATION.md](EVALUATION.md).
 

@@ -1,4 +1,4 @@
-# How the Companion agent works
+# How the Nearlight agent works
 
 A lesson in modern AI agents, using this project's own code.
 

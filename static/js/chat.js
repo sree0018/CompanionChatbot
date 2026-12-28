@@ -144,7 +144,7 @@
   // ---- messages ----------------------------------------------------------------------
   function addMessage(role, text, extra = "") {
     const article = el("article", `msg ${role}`);
-    article.appendChild(el("h2", "sr-only", role === "user" ? "You said:" : "Companion said:"));
+    article.appendChild(el("h2", "sr-only", role === "user" ? "You said:" : "Nearlight said:"));
     if (role === "bot") { const avatar = el("span", "avatar"); avatar.setAttribute("aria-hidden", "true"); avatar.appendChild(icon("heart")); article.appendChild(avatar); }
     const body = el("div", "msg-body");
     const bubble = el("div", `bubble ${role} ${extra}`.trim(), text);
@@ -264,7 +264,7 @@
     if (event.mood_logged) loadMoods();
     if (event.memory_changed) loadMemories();
     loadFeelings();
-    announce(`Companion said: ${event.reply}`);
+    announce(`Nearlight said: ${event.reply}`);
   }
 
   // ---- guided exercise ---------------------------------------------------------------
@@ -404,7 +404,7 @@
   }
 
   $("forget-all").addEventListener("click", async () => {
-    if (!(await confirmDialog("Forget everything?", "Companion will delete everything it remembers about you.", "Forget everything"))) return;
+    if (!(await confirmDialog("Forget everything?", "Nearlight will delete everything it remembers about you.", "Forget everything"))) return;
     await request("/api/memories", { method: "DELETE" });
     loadMemories();
   });

@@ -1,9 +1,11 @@
-# Companion
+# Nearlight
 
-A supportive chat companion for adults, built as an AI **agent** (Google ADK + Gemini) with a layered safety system
+*A light nearby on the heaviest days.*
+
+An AI depression companion for adults, built as an **agent** (Google ADK + Gemini) with a layered safety system
 that is measured, not assumed.
 
-**Not** a therapist or a crisis service. The self-help documents in `knowledge/` are general information that
+**Not** a therapist or a crisis service, and **not tested with patients**. The self-help documents in `knowledge/` are general information that
 has **not** been clinically reviewed. Read [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) before putting it in front of real people.
 
 ## What it does
@@ -46,10 +48,23 @@ python app.py                                 # http://127.0.0.1:8000
 No MongoDB handy? Set `USE_MEMORY_DB=1` in `.env` (data is lost on restart). Without a Gemini key the app still
 runs and answers from the offline classifier.
 
+## Deploying
+
+The `Dockerfile` builds a self-contained image: it installs the dependencies and downloads the checksum-verified emotion
+model at build time, runs as a non-root user and serves on port 8000 with a `/health` check.
+
+* **Memory:** plan for at least 1 GiB. Measured here: about 270 MB for the libraries, about 500 MB with the emotion
+  model loaded, and a peak of about 700 MB while handling a message.
+* **One process on purpose.** The rate limiter and daily cap are held in memory, so run a single instance. Scaling out
+  would need those counters moved into the database.
+* **Settings:** every option is in `.env.example`. Set `SECRET_KEY`, `MONGO_URI` and `GEMINI_API_KEY` as secrets on the
+  host, never in the image. The platform must allow the app to reach MongoDB and the Gemini API.
+* **Real users:** use a Gemini key from a project with billing enabled. Google's free tier is not meant for personal data.
+
 ## Develop and test
 
 ```bash
-pytest                                        # 209 tests, no key or network needed
+pytest                                        # 212 tests, no key or network needed
 python scripts/run_evals.py                   # offline evaluation: rules + emotion model on GoEmotions
 python scripts/run_evals.py --live --agent    # + the Gemini judge on every set and 17 end-to-end agent cases
 adk web agents                                # ADK's developer UI: every model and tool call (local only!)
@@ -71,7 +86,7 @@ knowledge/                  documents the agent answers from (edit these!)
 tests/                      unit, pipeline, architecture and evaluation-regression tests
 agents/companion_agent/     entry point and cases for `adk web` / `adk eval`
 scripts/                    knowledge base, emotion model, evaluation runners, icon sprite builder
-Dockerfile docker-compose.yml deploy/ .github/    hosting and CI
+Dockerfile .github/            container image and CI
 ```
 
 ## Documents
@@ -82,5 +97,3 @@ Dockerfile docker-compose.yml deploy/ .github/    hosting and CI
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | OWASP LLM Top 10 mapped to defences and residual risk |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | what was measured, how, and what it means |
 | [docs/AGENTS.md](docs/AGENTS.md) | agents, tools, RAG, memory: the concepts, using this code |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | hosting on AWS EC2 with Docker, step by step |
-| [docs/MANUAL_DEPLOYMENT.md](docs/MANUAL_DEPLOYMENT.md) | the same without Docker |
