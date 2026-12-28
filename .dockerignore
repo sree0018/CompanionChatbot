@@ -1,0 +1,23 @@
+# Files that must NOT be baked into the image (secrets, junk, things the app doesn't need)
+.git
+.github
+.env
+*.pem
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+**/.adk
+.playwright-mcp
+tests
+# `agents/` is only for ADK's developer tools (adk web / adk eval), which must not run in production
+agents
+docs
+# top-level docs only; knowledge/*.md must stay in the image
+*.md
+data/chatbot_model.h5
+# the emotion model is downloaded (and verified) during the image build instead
+data/emotion
+# evaluation sets and results are for development
+evals
+Dockerfile

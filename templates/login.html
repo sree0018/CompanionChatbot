@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in · Nearlight{% endblock %}
+{% block content %}
+  <h1>Welcome back</h1>
+  <p class="lead">It's good to see you.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Username <input name="username" required autofocus autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <div class="field">
+      <label for="password">Password</label>
+      <span class="password">
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <button class="btn btn-ghost btn-icon" type="button" data-toggle-password="password" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#eye"/></svg></button>
+      </span>
+    </div>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <p class="small">New here? <a href="/signup">Create an account</a></p>
+{% endblock %}
+{% block scripts %}<script src="/static/js/forms.js"></script>{% endblock %}

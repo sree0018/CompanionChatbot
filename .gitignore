@@ -1,0 +1,19 @@
+# secrets: never commit these
+.env
+*.pem
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.adk/
+.playwright-mcp/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+data/emotion/
+evals/cache/
