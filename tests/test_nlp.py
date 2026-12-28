@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from companion import DATA_DIR
-from companion.nlp import IntentClassifier
+from companion.config import DATA_DIR
+from companion.adapters.offline_classifier import IntentClassifier
 
 
 @pytest.fixture(scope="module")

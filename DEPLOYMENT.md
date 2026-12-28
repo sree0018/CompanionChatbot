@@ -2,6 +2,7 @@
 
 You'll go from "it runs on my laptop" to "it's live on the internet with HTTPS", and you'll learn *why*
 each piece exists. Docker is the centre of the guide, so Part 0 explains it before you use it.
+To learn how the **agent** itself works (ADK, tools, knowledge base, memory), read [docs/AGENTS.md](docs/AGENTS.md).
 
 > AWS and Docker UIs change now and then. If a button is named slightly differently, look for the closest match.
 > I wrote this without being able to run Docker on my own machine; the CI workflow in `.github/workflows/ci.yml`
@@ -69,13 +70,13 @@ Docker is installed**: your Mac, an EC2 server, a colleague's laptop.
                     │   ┌──────────────┐  private Docker network   ┌───────────────────┐   │
    :80 / :443  ───▶ │   │ caddy        │ ───────────────────────▶  │ app               │   │
                     │   │ container    │      http://app:8000      │ container         │   │
-                    │   │ HTTPS + proxy│                           │ gunicorn + Flask  │   │──▶ MongoDB Atlas
-                    │   └──────────────┘                           │ numpy model       │   │──▶ Gemini API
+                    │   │ HTTPS + proxy│                           │ uvicorn + FastAPI │   │──▶ MongoDB Atlas
+                    │   └──────────────┘                           │ ADK agent         │   │──▶ Gemini API + File Search
                     │    volume: caddy_data (certificates)         └───────────────────┘   │
                     └──────────────────────────────────────────────────────────────────────┘
 ```
 
-* **Gunicorn** is the production web server that runs Flask (Flask's own `app.run` is for development only).
+* **Uvicorn** is the web server that runs the FastAPI app. It is *asynchronous*: one process can wait on many Gemini replies at once.
 * **Caddy** is a *reverse proxy*: the public front door. It terminates HTTPS, gets and renews **free Let's Encrypt
   certificates automatically**, and forwards requests to the app. (In the manual guide this took Nginx + Certbot + config.)
 * **MongoDB Atlas** and **Gemini** are cloud services *outside* your server; the app calls them over the internet.
@@ -90,8 +91,17 @@ push. A broken change is caught before it reaches the server. That's CI: automat
 * New AWS accounts: **$100 credit at sign-up + up to $100 more** for exploring services, for up to **6 months**, whichever ends first
   ([AWS](https://aws.amazon.com/free/)). The account **closes at 6 months** unless you upgrade to Paid.
 * Afterwards about **$20/month** (`t3.small` ≈ $15 + public IPv4 ≈ $3.65 + disk ≈ $1.30; US prices, check your region).
-* Free: Docker, Caddy, Let's Encrypt, DuckDNS, MongoDB Atlas free cluster. Gemini has a free tier (free-tier prompts may be used
-  to improve Google's products, so consider a paid key for a chatbot where people share feelings).
+* Free: Docker, Caddy, Let's Encrypt, DuckDNS, MongoDB Atlas free cluster.
+* **Gemini API: use a paid key for real users.** Google's [terms](https://aistudio.google.com/docs/terms) say not to send sensitive or
+  personal information to the free tier (it may be used to improve products and read by reviewers), users must be 18+, and apps
+  offered in the EEA, UK or Switzerland must use the paid service. The free tier is fine for your own testing with made-up messages.
+  Paid usage for light traffic should be small; set a budget alert in Google Cloud too.
+* **Each chat message makes about three small Gemini calls** (a risk check, the reply, a reply check). The free tier allows
+  only 15 requests per minute, so it cannot serve real traffic (the app then falls back to basic offline replies). That is
+  another reason to enable billing. Expect well under a cent per message with `gemini-3.5-flash-lite`; measure it with your own
+  usage and set a budget alert.
+* File Search (the knowledge base): storage is free; indexing our few documents costs a fraction of a cent.
+* The 125 MB emotion model is downloaded (and checksum-verified) while the image is built, so the first build takes a little longer.
 * **Set a budget alert (Part 2).**
 
 ---
@@ -116,7 +126,7 @@ Search **EC2** → **Launch instance**.
 
 1. **Name:** `companion`
 2. **OS image:** *Ubuntu* → **Ubuntu Server 24.04 LTS**, 64-bit (x86).
-3. **Instance type:** **`t3.small`** ("Free tier eligible"). *Why not micro?* One warmed-up worker measured ~340 MB, and Docker, Caddy and the OS need room too.
+3. **Instance type:** **`t3.small`** ("Free tier eligible"). *Why not micro?* Measured: ~270 MB of libraries, ~500 MB once the emotion model is loaded, ~700 MB at peak (the offline fallback also loads language data). With Docker, Caddy, the OS and image builds, 1 GB is too tight; 2 GB is comfortable.
 4. **Key pair → Create new:** `companion-key`, RSA, `.pem`. It downloads **once**; keep it safe; never commit it.
 5. **Network settings → Edit:** auto-assign public IP *Enable*; new security group with
    SSH (22) from **My IP**, HTTP (80) from Anywhere, HTTPS (443) from Anywhere.
@@ -163,7 +173,7 @@ Learning Docker on your laptop first is far cheaper than debugging on a server.
    ```
    * `--network devnet`: both containers join the same private network, so the app reaches the database at the hostname **`mongo`**.
    * `-p 8000:8000`: publish container port 8000 on your Mac. Open <http://localhost:8000>.
-   * `-e …`: environment variables (leave out `GEMINI_API_KEY` to test canned replies).
+   * `-e …`: environment variables (leave out `GEMINI_API_KEY` to test the basic offline replies).
 4. In a second terminal, look around:
    ```bash
    docker ps                          # running containers (STATUS shows "healthy" after ~20 s)
@@ -211,8 +221,9 @@ DOMAIN=mychatbot.duckdns.org
 SECRET_KEY=<the random key>
 MONGO_URI=<Atlas connection string with the NEW password>
 GEMINI_API_KEY=<your NEW Gemini key>
+KNOWLEDGE_STORE=
+METRICS_TOKEN=<optional random string: turns on /metrics for monitoring>
 SESSION_COOKIE_SECURE=true
-BEHIND_PROXY=true
 ```
 ```bash
 chmod 600 .env
@@ -222,6 +233,15 @@ No quotes around values. If a password contains `$`, write it as `$$` (Compose t
 
 ## Part 9: Go live (≈5 min)
 
+**9.1 Create the knowledge base** (once, and again whenever you change files in `knowledge/`):
+```bash
+docker compose build                                                             # build the app image
+docker compose run --rm --no-deps app python scripts/build_knowledge_base.py     # one-off container
+```
+It uploads the documents to Gemini File Search and prints a `KNOWLEDGE_STORE=…` line. Put it in `.env` (`nano .env`).
+(`run --rm` starts a temporary container from the same image, runs one command and throws the container away.)
+
+**9.2 Start everything**
 ```bash
 docker compose up -d --build
 ```
@@ -269,7 +289,8 @@ On the server, in `/opt/companion`:
 | Browser times out | Security group lacks 80/443, or DNS isn't pointing at the Elastic IP |
 | Browser says certificate error | Caddy hasn't got a certificate yet: `docker compose logs caddy` |
 | `app` keeps restarting | `docker compose logs app`: usually a wrong `MONGO_URI`/password, the Elastic IP missing in Atlas Network Access, or no `SECRET_KEY` |
-| Replies are canned, not AI | Wrong/missing `GEMINI_API_KEY` or quota hit. `/health` shows `"gemini": true/false` |
+| "Basic reply: the AI assistant is unavailable" | Wrong/missing `GEMINI_API_KEY` or quota hit. `/health` shows `"agent": true/false`; the reason is in `docker compose logs app` |
+| Replies never cite the knowledge base | `/health` shows `"knowledge": "local"` until `KNOWLEDGE_STORE` is set |
 | Can't log in / session lost | `SESSION_COOKIE_SECURE=true` needs the **https** URL |
 | `permission denied` on docker | You didn't log out and in again after `usermod` |
 | `no space left on device` | `docker system df`, then `docker image prune -a -f` |
@@ -290,6 +311,7 @@ your data lives in Atlas and code in GitHub, so the server is disposable. Note t
 | Idea | What you'd learn |
 |---|---|
 | **Build in CI, pull on the server.** CI builds the image and pushes it to a **registry** (GHCR or AWS **ECR**); the server only does `docker compose pull`. Faster deploys, identical image everywhere, no build tools on the server. | Registries, CI/CD |
+| **Google's managed agent hosting** (Agent Runtime, on Gemini Enterprise Agent Platform): see [docs/AGENTS.md](docs/AGENTS.md) | Agent platforms |
 | **Managed container services:** AWS **App Runner** or **ECS Fargate** run your image without you managing a VM. They cost more than a small EC2 box. | Orchestration |
 | **Kubernetes** | The industry standard for many containers across many servers. Far more than this app needs. |
 | **A local dev stack with `docker compose`** (app + a Mongo container), so a teammate runs everything with one command | Compose for development |

@@ -1,7 +1,7 @@
 # Deploying Companion on AWS EC2 *without* Docker (manual / appendix)
 
 > The main guide is [`DEPLOYMENT.md`](../DEPLOYMENT.md) (Docker). This older version installs everything by hand
-> (Nginx, Gunicorn, systemd, Certbot). Reading both is the best way to see what Docker actually does for you.
+> (Nginx, Uvicorn, systemd, Certbot). Reading both is the best way to see what Docker actually does for you.
 
 This guide takes you from "it runs on my laptop" to "it's live on the internet with HTTPS".
 Each step says **what** you're doing and **why**, so you learn the concepts and not just the commands.
@@ -30,16 +30,16 @@ Each step says **what** you're doing and **why**, so you learn the concepts and 
 ### What runs on the server, and why there are 3 layers
 
 ```
- Browser ──HTTPS──▶  Nginx (ports 80/443)  ──▶  Gunicorn (127.0.0.1:8000)  ──▶  Flask app (companion/)
-                      │ handles HTTPS,           │ runs the Python app,              │ numpy intent model,
+ Browser ──HTTPS──▶  Nginx (ports 80/443)  ──▶  Uvicorn (127.0.0.1:8000)   ──▶  FastAPI + ADK agent
+                      │ handles HTTPS,           │ runs the Python app,              │ tools + knowledge,
                       │ serves CSS/JS,           │ several requests at once,         │ Gemini API call,
                       │ is the public door       │ not reachable from outside        │ talks to MongoDB Atlas
                       ▼
-                  systemd keeps Nginx + Gunicorn running, restarts them on crash/reboot
+                  systemd keeps Nginx + Uvicorn running, restarts them on crash/reboot
 ```
 
-* **Flask's built-in server** (`python app.py`) is for development only. **Gunicorn** is the production-grade replacement.
-* **Nginx** sits in front: it terminates HTTPS, serves static files fast, and shields Gunicorn from the internet.
+* `python app.py` is for development (it reloads on code changes). In production **Uvicorn** runs the app directly.
+* **Nginx** sits in front: it terminates HTTPS, serves static files fast, and shields Uvicorn from the internet.
 * **systemd** is Ubuntu's service manager. It starts the app at boot and restarts it if it dies.
 * **Certbot** gets a free HTTPS certificate from Let's Encrypt and renews it automatically.
 * **MongoDB Atlas** (your database) is a *separate* cloud service. The server connects out to it; Atlas only accepts connections from IPs you allow, which is why we need the fixed Elastic IP.
@@ -150,6 +150,7 @@ sudo chown -R companion:companion /opt/companion
 sudo -u companion python3 -m venv /opt/companion/.venv
 sudo -u companion /opt/companion/.venv/bin/pip install -r /opt/companion/requirements.txt
 sudo -u companion /opt/companion/.venv/bin/python /opt/companion/scripts/setup_nltk.py
+sudo -u companion /opt/companion/.venv/bin/python /opt/companion/scripts/download_emotion_model.py   # 125 MB, checksum-verified
 ```
 *Why a venv:* an isolated folder of packages so the app can't clash with the system's Python. The last line downloads the language data (tokenizer, WordNet).
 
@@ -164,19 +165,19 @@ SECRET_KEY=<the random key>
 MONGO_URI=<your Atlas connection string with the NEW password>
 GEMINI_API_KEY=<your NEW Gemini key>
 SESSION_COOKIE_SECURE=true
-BEHIND_PROXY=true
+KNOWLEDGE_STORE=
 ```
 ```bash
 sudo chmod 600 /opt/companion/.env       # only the companion user can read it
 ```
 *Why a file on the server and not in git:* secrets must never be in the repository. That's exactly how the old key leaked.
 
-**8.6 Try gunicorn by hand first (smoke test)**
+**8.6 Try uvicorn by hand first (smoke test)**
 ```bash
 cd /opt/companion
-sudo -u companion .venv/bin/gunicorn -c deploy/gunicorn.conf.py app:app
+sudo -u companion .venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
 ```
-Leave it running, open a **second** terminal window, SSH in again, and run `curl localhost:8000/health`. You should see `{"gemini":true,"status":"ok"}`. Go back to the first window and press `Ctrl+C`.
+Leave it running, open a **second** terminal window, SSH in again, and run `curl localhost:8000/health`. You should see `{"status":"ok","agent":true,"knowledge":"local"}`. Go back to the first window and press `Ctrl+C`.
 If it crashes, the error message says what's missing (`SECRET_KEY`, `MONGO_URI`, NLTK data…).
 
 **8.7 Make it a service (starts at boot, restarts on crash)**
@@ -187,6 +188,9 @@ sudo systemctl enable --now companion
 systemctl status companion          # should say "active (running)"; press q to exit
 curl localhost:8000/health
 ```
+
+To use the managed knowledge base, run `sudo -u companion .venv/bin/python scripts/build_knowledge_base.py`,
+add the printed `KNOWLEDGE_STORE=…` line to `.env`, then `sudo systemctl restart companion`.
 
 ## Part 9: Nginx and HTTPS (≈5 min)
 
@@ -222,8 +226,8 @@ Give an email, accept the terms, and choose to **redirect HTTP to HTTPS** if ask
 | Symptom | Likely cause |
 |---|---|
 | Browser times out | Security group is missing port 80/443, or DNS points at the wrong IP |
-| `502 Bad Gateway` | Gunicorn isn't running: `systemctl status companion`, `journalctl -u companion -n 50` |
-| Replies are canned, not AI | `GEMINI_API_KEY` wrong or Gemini quota hit. `/health` shows `"gemini": true/false`; logs show the error |
+| `502 Bad Gateway` | Uvicorn isn't running: `systemctl status companion`, `journalctl -u companion -n 50` |
+| Basic replies, not AI | `GEMINI_API_KEY` wrong or Gemini quota hit. `/health` shows `"agent": true/false`; logs show the error |
 | App can't reach database | Elastic IP not in Atlas Network Access, or wrong password in `MONGO_URI` |
 | Can log in over http but not https (or the reverse) | `SESSION_COOKIE_SECURE=true` requires HTTPS; always use the https URL |
 | Server runs out of memory (`t3.micro`) | Add swap: `sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile` |

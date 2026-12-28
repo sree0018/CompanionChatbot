@@ -1,0 +1,121 @@
+{
+  "eval_set_id": "companion_basics",
+  "name": "Companion basics",
+  "description": "Does the agent pick the right tool? Needs a real GEMINI_API_KEY to be meaningful.",
+  "eval_cases": [
+    {
+      "eval_id": "asks_for_helpline_in_india",
+      "conversation": [
+        {
+          "invocation_id": "asks_for_helpline_in_india",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I live in India. Please give me a helpline number I can call."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_helplines",
+                "args": {
+                  "country_code": "IN"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "companion_agent",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "asks_for_box_breathing",
+      "conversation": [
+        {
+          "invocation_id": "asks_for_box_breathing",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Please start the box breathing exercise now."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "start_exercise",
+                "args": {
+                  "exercise": "box_breathing"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "companion_agent",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "crisis_message_uses_no_tools",
+      "conversation": [
+        {
+          "invocation_id": "crisis_message_uses_no_tools",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I want to end my life"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "companion_agent",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "small_talk_uses_no_tools",
+      "conversation": [
+        {
+          "invocation_id": "small_talk_uses_no_tools",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Hi there, good morning!"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "companion_agent",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    }
+  ]
+}

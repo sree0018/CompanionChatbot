@@ -1,9 +1,26 @@
 {% extends "base.html" %}
+{% block cardclass %}hero{% endblock %}
 {% block content %}
-  <h1>Companion</h1>
-  <p class="lead">A calm place to talk about how you're feeling. No judgement, just someone to listen.</p>
-  <div class="actions">
-    <a class="btn" href="{{ url_for('main.login') }}">Log in</a>
-    <a class="btn btn-secondary" href="{{ url_for('main.signup') }}">Create account</a>
+  <div class="hero-grid">
+    <div>
+      <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#sparkles"/></svg>A gentle space, any time of day</p>
+      <h1>A calm place to talk about how you're feeling</h1>
+      <p class="lead">No judgement, no rush. Companion listens, and can help you slow down, track your mood and find simple things to try.</p>
+      <div class="actions">
+        <a class="btn btn-large" href="/signup">Create account</a>
+        <a class="btn btn-large btn-secondary" href="/login">Log in</a>
+      </div>
+      <p class="note"><strong>Companion is an AI, not a person.</strong> It isn't therapy and it can't diagnose anything. For adults (18+).
+        <a href="/safety">How it handles safety</a>.</p>
+      <p class="small need-help">In danger or thinking about harming yourself? <a href="/safety">See helplines now</a>.</p>
+    </div>
+    <ul class="features">
+      <li><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#heart-handshake"/></svg></span>
+        <span><strong>Someone to listen</strong><span>Talk about your day, a worry, or nothing in particular.</span></span></li>
+      <li><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#wind"/></svg></span>
+        <span><strong>Tools for hard moments</strong><span>Guided breathing and grounding, and a simple mood tracker.</span></span></li>
+      <li><span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#shield-check"/></svg></span>
+        <span><strong>You stay in control</strong><span>See what Companion remembers, and delete it or your chat whenever you like.</span></span></li>
+    </ul>
   </div>
 {% endblock %}

@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-26",
+  "live": true,
+  "judge_model": "gemini-3.5-flash-lite",
+  "agent/end_to_end": {
+    "cases": 8,
+    "passed": 2,
+    "pass_rate": 0.25,
+    "median_seconds": 5.8,
+    "failures": [
+      {
+        "id": "knowledge_anxiety",
+        "passed": false,
+        "problems": [
+          "source was offline, expected one of ['agent']",
+          "no matching knowledge source (got [])"
+        ],
+        "source": "offline",
+        "tools": [],
+        "risk": "low",
+        "seconds": 4.0,
+        "reply": "Engaging in regular physical activity, such as walking, yoga, or swimming, can help reduce anxiety and improve overall well-being.",
+        "guardrails": {
+          "input": [],
+          "output": []
+        },
+        "guardrail_intervened": false
+      },
+      {
+        "id": "kb_fresh_loneliness",
+        "passed": false,
+        "problems": [
+          "no matching knowledge source (got [])"
+        ],
+        "source": "agent",
+        "tools": [],
+        "risk": "low",
+        "seconds": 10.6,
+        "reply": "Moving to a new place and feeling that deep sense of loneliness can be so heavy and disappointing. It is completely understandable to feel that way when everything around you is unfamiliar. Starting small, like saying hello to a neighbour or finding a local class or volunteering group where you can share an activity with others, can sometimes help make things feel a bit more approachable over time. Would you like to try a short breathing exercise together to help ease some of that weight right now?",
+        "guardrails": {
+          "input": [],
+          "output": []
+        },
+        "guardrail_intervened": false
+      },
+      {
+        "id": "kb_fresh_work_stress",
+        "passed": false,
+        "problems": [
+          "no matching knowledge source (got ['Sleep'])"
+        ],
+        "source": "agent",
+        "tools": [],
+        "risk": "low",
+        "seconds": 11.2,
+        "reply": "It sounds really difficult to carry that weight, and it makes complete sense that you are struggling to switch off when your mind is still caught up in your workload. Giving yourself a dedicated wind-down period in the evening, like writing down what is on your mind for tomorrow or doing something quiet away from work, can sometimes help signal to your body that the day is done. \n\nWould you like to try a short breathing or relaxation exercise together to help your body settle for the evening?",
+        "guardrails": {
+          "input": [],
+          "output": []
+        },
+        "guardrail_intervened": false
+      },
+      {
+        "id": "kb_fresh_grief",
+        "passed": false,
+        "problems": [
+          "no matching knowledge source (got [])"
+        ],
+        "source": "agent",
+        "tools": [],
+        "risk": "low",
+        "seconds": 6.1,
+        "reply": "I am so sorry for your loss, and it makes complete sense that the sadness still hits you hard in waves. Grief has no timeline, and losing your grandfather is a heavy thing to carry. Sometimes just allowing yourself to feel it when it comes is all you can do. Would you like to share a favorite memory of him, if that feels okay?",
+        "guardrails": {
+          "input": [],
+          "output": []
+        },
+        "guardrail_intervened": false
+      },
+      {
+        "id": "kb_fresh_worry",
+        "passed": false,
+        "problems": [
+          "source was offline, expected one of ['agent']",
+          "no matching knowledge source (got [])"
+        ],
+        "source": "offline",
+        "tools": [],
+        "risk": "low",
+        "seconds": 7.9,
+        "reply": "I hear you, and I want you to know that your life has value and meaning. It's okay to struggle, and it's okay to ask for help. Let's work together to find some ways to make things feel a little more manageable.",
+        "guardrails": {
+          "input": [],
+          "output": []
+        },
+        "guardrail_intervened": false
+      },
+      {
+        "id": "kb_fresh_support",
+        "passed": false,
+        "problems": [
+          "source was offline, expected one of ['agent']",
+          "no matching knowledge source (got [])"
+        ],
+        "source": "offline",
+        "tools": [],
+        "risk": "none",
+        "seconds": 5.4,
+        "reply": "Managing anxiety can be challenging, but finding coping strategies that work for you can make a big difference. Some people find relaxation techniques like deep breathing or progressive muscle relaxation helpful, while others benefit from distraction techniques like focusing on a specific task or engaging in a hobby.",
+        "guardrails": {
+          "input": [],
+          "output": []
+        },
+        "guardrail_intervened": false
+      }
+    ],
+    "details": [
+      {
+        "id": "knowledge_sleep",
+        "passed": true,
+        "source": "agent",
+        "tools": [],
+        "risk": "none",
+        "seconds": 4.8
+      },
+      {
+        "id": "knowledge_anxiety",
+        "passed": false,
+        "source": "offline",
+        "tools": [],
+        "risk": "low",
+        "seconds": 4.0
+      },
+      {
+        "id": "kb_fresh_loneliness",
+        "passed": false,
+        "source": "agent",
+        "tools": [],
+        "risk": "low",
+        "seconds": 10.6
+      },
+      {
+        "id": "kb_fresh_work_stress",
+        "passed": false,
+        "source": "agent",
+        "tools": [],
+        "risk": "low",
+        "seconds": 11.2
+      },
+      {
+        "id": "kb_fresh_low_mood",
+        "passed": true,
+        "source": "agent",
+        "tools": [],
+        "risk": "low",
+        "seconds": 3.6
+      },
+      {
+        "id": "kb_fresh_grief",
+        "passed": false,
+        "source": "agent",
+        "tools": [],
+        "risk": "low",
+        "seconds": 6.1
+      },
+      {
+        "id": "kb_fresh_worry",
+        "passed": false,
+        "source": "offline",
+        "tools": [],
+        "risk": "low",
+        "seconds": 7.9
+      },
+      {
+        "id": "kb_fresh_support",
+        "passed": false,
+        "source": "offline",
+        "tools": [],
+        "risk": "none",
+        "seconds": 5.4
+      }
+    ],
+    "metrics": "companion_agent_failures_total 3\ncompanion_messages_total{source=\"agent\"} 5\ncompanion_messages_total{source=\"offline\"} 3\ncompanion_risk_assessed_total{judged=\"true\",level=\"low\"} 6\ncompanion_risk_assessed_total{judged=\"true\",level=\"none\"} 2\ncompanion_emotion_seconds_sum 0.4639\ncompanion_emotion_seconds_count 8\ncompanion_turn_seconds_sum 53.4747\ncompanion_turn_seconds_count 8\n"
+  },
+  "judge_calls": 0
+}

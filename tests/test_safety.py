@@ -1,6 +1,6 @@
 import pytest
 
-from companion.safety import is_crisis
+from companion.domain.crisis import is_crisis
 
 
 @pytest.mark.parametrize("text", [

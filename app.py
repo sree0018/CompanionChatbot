@@ -1,11 +1,13 @@
 """Entry point.
 
-  Local dev:   python app.py            (Flask's built-in dev server)
-  Production:  gunicorn "app:app"       (see deploy/gunicorn.conf.py)
+  Development:  python app.py                 (reloads when you edit code)
+  Production:   uvicorn app:app               (see the Dockerfile)
 """
-from companion import create_app
+from companion.web import create_app
 
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    import uvicorn
+
+    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=True)

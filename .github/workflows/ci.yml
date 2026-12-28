@@ -18,7 +18,15 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: python scripts/setup_nltk.py
+      - name: Cache the emotion model
+        uses: actions/cache@v4
+        with:
+          path: data/emotion
+          key: emotion-model-${{ hashFiles('scripts/download_emotion_model.py') }}
+      - run: python scripts/download_emotion_model.py
       - run: pytest -q
+      - name: "Evaluation report (offline: rules and emotion model, no API key needed)"
+        run: python scripts/run_evals.py --limit 1000
 
   docker:
     # Builds the real image and starts it next to a throw-away MongoDB, then calls /health.
@@ -37,10 +45,9 @@ jobs:
           docker run -d --name app --network host \
             -e SECRET_KEY=ci-only-secret \
             -e MONGO_URI=mongodb://127.0.0.1:27017/companion \
-            -e BIND=0.0.0.0:8000 \
             companion:ci
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8000/health; then echo; echo "healthy"; exit 0; fi
+            if curl -fsS http://127.0.0.1:8000/health | tee /dev/stderr | grep -q '"emotion":true'; then echo; echo "healthy"; exit 0; fi
             sleep 2
           done
           docker logs app

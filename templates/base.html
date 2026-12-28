@@ -2,22 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8f2e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131819" media="(prefers-color-scheme: dark)">
+  <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}Companion{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/vendor/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/vendor/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/static/js/theme.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
-<body>
+<body class="{% block bodyclass %}{% endblock %}">
   {% block body %}
-  <main class="card">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/"><img src="/static/favicon.svg" alt="" width="30" height="30"><span>Companion</span></a>
+  </header>
+  <main id="main" class="card {% block cardclass %}{% endblock %}">
     {% block content %}{% endblock %}
   </main>
   {% endblock %}
+  {% block footer %}
   <footer class="disclaimer">
-    Companion is an AI chatbot, not a therapist or a crisis service. If you are in danger or thinking about
-    harming yourself, call your local emergency number or a helpline (India: Tele-MANAS 14416 · US: 988 ·
+    Companion is an AI chatbot for adults, not a therapist or a crisis service. In danger or thinking about
+    harming yourself? Call your local emergency number or a helpline (India: Tele-MANAS 14416 · US and Canada: 988 ·
     <a href="https://findahelpline.com" rel="noopener" target="_blank">findahelpline.com</a>).
+    <a href="/safety">How Companion handles safety</a>.
   </footer>
+  {% endblock %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

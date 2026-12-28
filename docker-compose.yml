@@ -6,7 +6,7 @@
 # Variables like ${DOMAIN} come from the .env file next to this one.
 
 services:
-  app:                                   # our Flask + gunicorn container (built from ./Dockerfile)
+  app:                                   # our web app + agent container (built from ./Dockerfile)
     build: .
     restart: unless-stopped              # restart on crash and after a server reboot
     env_file: .env                       # SECRET_KEY, MONGO_URI, GEMINI_API_KEY ... (never baked into the image)

@@ -1,11 +1,26 @@
-# Runtime dependencies (installed on the server). Pinned to the versions this project was tested with.
-Flask==3.1.3
-Werkzeug==3.1.9
-Flask-Limiter==4.1.1
+# Runtime dependencies (installed in the Docker image). Pinned to the versions this project was tested with.
+
+# Agent
+google-adk==2.17.1
+# 2.34 rather than 3.x: the `adk eval` extra (requirements-dev.txt) needs <3, and dev should match production.
+google-genai==2.34.0
+
+# Web
+fastapi==0.168.3
+uvicorn==0.58.0
+jinja2==3.1.6
+itsdangerous==2.2.0
+python-multipart==0.0.37
+limits==5.8.0
+werkzeug==3.1.9
+
+# Emotion analysis: a small RoBERTa model run locally (model files are fetched by scripts/download_emotion_model.py)
+onnxruntime==1.32.0
+tokenizers==0.23.3
+
+# Data and offline fallback classifier
 pymongo==4.20.0
-gunicorn==27.0.1
-google-genai==3.3.0
-python-dotenv==1.2.4
 numpy==2.5.5
 nltk==3.10.4
 textblob==0.20.1
+python-dotenv==1.2.4

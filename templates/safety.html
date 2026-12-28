@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}How Companion handles safety{% endblock %}
+{% block cardclass %}wide prose{% endblock %}
+{% block content %}
+<h1>How Companion handles safety</h1>
+<p class="lead">Plain answers about what this chatbot is, what it does when someone may be in danger, and what it keeps.</p>
+
+<h2>What it is, and isn't</h2>
+<ul>
+  <li>Companion is an <strong>AI</strong>, not a person. It is for adults (18+).</li>
+  <li>It is <strong>not therapy</strong>, a diagnosis, or an emergency service. It never advises on medication.</li>
+  <li>Its self-help information comes from short documents that <strong>have not been clinically reviewed</strong>.</li>
+</ul>
+
+<h2>If you mention harming yourself</h2>
+<ol>
+  <li>Plain-code checks look for direct talk of suicide or self-harm. If found, you immediately see the helplines
+      below, and the AI is <strong>not</strong> asked to respond.</li>
+  <li>For less direct messages that sound distressed, a second AI check rates the risk. If it is high, you see the
+      same helplines. If it is moderate, Companion is told to respond with extra care and share where help is.</li>
+  <li>These checks can miss things. If you are in danger, please don't rely on a chatbot: contact someone who can help.</li>
+</ol>
+<div class="bubble bot safety crisis-box">{{ crisis_message }}</div>
+
+<h2>How replies are checked</h2>
+<ul>
+  <li>Before a reply is shown, it is checked for diagnoses, medication advice, claims to be human or a professional,
+      risky links, and leaks of Companion's own instructions. A reply that fails is replaced with a safe one.</li>
+  <li>Attempts to make Companion ignore its rules are turned down politely.</li>
+  <li>Companion only saves memories that you told it, and never contact details, ID numbers or passwords.</li>
+</ul>
+
+<h2>What is stored</h2>
+<ul>
+  <li>Your messages and Companion's replies, plus a short label of the feeling the AI estimated in each message.</li>
+  <li>Mood check-ins you make, and the memories Companion saves. You can see and delete memories in the side panel,
+      and use <em>Clear chat</em> to delete your messages.</li>
+  <li>To write replies, your messages are sent to Google's Gemini API. Google's terms ask that sensitive or personal
+      details are not sent to its free tier, so this service should use a paid key.</li>
+  <li>The service keeps an anonymous count of how often helplines were shown, with no names or messages.</li>
+</ul>
+<p><a href="/">Back</a></p>
+{% endblock %}

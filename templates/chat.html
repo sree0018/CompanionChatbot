@@ -1,23 +1,113 @@
 {% extends "base.html" %}
 {% block title %}Chat · Companion{% endblock %}
+{% block bodyclass %}chat-page{% endblock %}
 {% block body %}
-<div class="chat">
-  <header class="chat-header">
-    <strong>Companion</strong>
+<a class="skip-link" href="#input">Skip to the message box</a>
+<a class="skip-link" href="#log">Skip to the conversation</a>
+<div class="app">
+  <header class="site-top">
+  <div class="topbar">
+    <h1 class="sr-only">Companion chat</h1>
+    <a class="brand" href="/chat"><img src="/static/favicon.svg" alt="" width="28" height="28"><span>Companion</span></a>
     <span class="who">{{ username }}</span>
-    <button id="clear" class="link" type="button">Clear history</button>
-    <form method="post" action="{{ url_for('main.logout') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="link" type="submit">Log out</button>
-    </form>
+    <div class="topbar-actions">
+      <button id="help-btn" class="btn btn-help" type="button" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#life-buoy"/></svg><span>Get help now</span></button>
+      <button id="panel-toggle" class="btn btn-ghost panel-toggle" type="button" aria-expanded="false" aria-controls="panel" aria-label="Mood and memory">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chart-line"/></svg><span>Mood &amp; memory</span></button>
+      <details class="menu" id="menu">
+        <summary class="btn btn-ghost btn-icon" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#ellipsis"/></svg></summary>
+        <div class="menu-body">
+          <label>Appearance
+            <select id="theme">
+              <option value="auto">Match my device</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="pref-feelings" checked> Show feeling labels</label>
+          <label class="check"><input type="checkbox" id="pref-motion"> Reduce motion</label>
+          <hr>
+          <button id="clear" class="link" type="button">Clear chat history</button>
+          <form method="post" action="/logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="link" type="submit">Log out</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </div>
+  <p class="ai-notice">You're chatting with an AI, not a person. It isn't therapy or an emergency service.
+    <a href="/safety">How safety works</a></p>
   </header>
 
-  <div id="log" class="log" aria-live="polite"></div>
+  <div class="columns">
+    <main class="chat">
+      <div id="log" class="log" role="log" aria-live="off" aria-label="Conversation" tabindex="0"></div>
+      <form id="composer" class="composer">
+        <div class="composer-row">
+          <label class="sr-only" for="input">Your message</label>
+          <textarea id="input" rows="1" maxlength="1000" placeholder="How are you feeling today?" required></textarea>
+          <button class="btn" type="submit" id="send" aria-label="Send">
+            <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#send"/></svg><span>Send</span></button>
+        </div>
+        <p class="composer-note">Companion is an AI and can get things wrong. Enter sends, Shift+Enter adds a line.</p>
+      </form>
+    </main>
 
-  <form id="composer" class="composer">
-    <textarea id="input" rows="1" maxlength="1000" placeholder="How are you feeling today?" required></textarea>
-    <button class="btn" type="submit" id="send">Send</button>
-  </form>
+    <aside id="panel" class="panel" aria-labelledby="panel-title">
+      <div class="panel-head">
+        <h2 id="panel-title">Mood &amp; memory</h2>
+        <button id="panel-close" class="btn btn-ghost btn-icon" type="button" aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#x"/></svg></button>
+      </div>
+      <section aria-labelledby="mood-title">
+        <h2 id="mood-title">How are you now?</h2>
+        <div id="mood-buttons" class="moods">
+          <button type="button" data-score="1" aria-pressed="false"><span aria-hidden="true">😞</span><span>Very low</span></button>
+          <button type="button" data-score="2" aria-pressed="false"><span aria-hidden="true">🙁</span><span>Low</span></button>
+          <button type="button" data-score="3" aria-pressed="false"><span aria-hidden="true">😐</span><span>Okay</span></button>
+          <button type="button" data-score="4" aria-pressed="false"><span aria-hidden="true">🙂</span><span>Good</span></button>
+          <button type="button" data-score="5" aria-pressed="false"><span aria-hidden="true">😄</span><span>Great</span></button>
+        </div>
+        <svg id="mood-chart" viewBox="0 0 240 90" role="img" aria-label="Your mood over the last 30 days"></svg>
+        <p id="mood-caption" class="small" role="status"></p>
+      </section>
+
+      <section id="feelings-section" aria-labelledby="feelings-title">
+        <h2 id="feelings-title">How your messages felt</h2>
+        <svg id="feelings-chart" viewBox="0 0 240 90" role="img" aria-label="The feeling in your messages, by day"></svg>
+        <p id="feelings-caption" class="small"></p>
+      </section>
+
+      <section aria-labelledby="memory-title">
+        <h2 id="memory-title">What I remember</h2>
+        <ul id="memories" class="memories"></ul>
+        <button id="forget-all" class="link" type="button">Forget everything</button>
+      </section>
+    </aside>
+  </div>
 </div>
+
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <h2 id="help-title">If you need help right now</h2>
+  <div id="help-text" class="crisis-box">{{ help_message }}</div>
+  <div class="dialog-actions">
+    <a class="btn btn-secondary" href="/safety">How Companion handles safety</a>
+    <form method="dialog"><button class="btn" value="close">Close</button></form>
+  </div>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-text"></p>
+  <form method="dialog" class="dialog-actions">
+    <button class="btn btn-secondary" value="cancel">Cancel</button>
+    <button class="btn" id="confirm-ok" value="ok"></button>
+  </form>
+</dialog>
+
+<div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}<script src="/static/js/chat.js"></script>{% endblock %}
